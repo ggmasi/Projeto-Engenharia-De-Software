@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sistema Academia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    </head>
+<body>
+    <h1>Painel Principal - Academia</h1>
+
+    <h3>Área do Gerente</h3>
+    
+    <div class="gerente-dashboard">
+        <a href="/gerente/notificacoes" class="card-gerente card-notif">
+            <div class="card-icon">🔔</div>
+            <div class="card-info">
+                <h4>Painel de Notificações</h4>
+                <p>Gerenciar ausências e alertas</p>
+            </div>
+        </a>
+
+        <a href="/gerente/relatorios" class="card-gerente card-rel">
+            <div class="card-icon">📈</div>
+            <div class="card-info">
+                <h4>Relatórios </h4>
+                <p>Gerar estatísticas e bonificações</p>
+            </div>
+        </a>
+    </div>
+    
+    <h3>Acesso Rápido (Simulação de Catraca)</h3>
+    
+    <div class="paginacao-controles" id="pag-top"></div>
+
+    <ul id="lista-alunos">
+        {% for aluno in alunos %}
+            <li class="aluno-item">
+                <div class="aluno-info">
+                    <span class="aluno-nome">{{ aluno.getNome() }}</span>
+                    <span class="aluno-cpf">CPF: {{ aluno.cpf }}</span>
+                </div>
+                
+                <div class="aluno-acoes">
+                    <button onclick="passarCatraca('{{ aluno.cpf }}')">Passar Catraca</button>
+                    <a href="/aluno/{{ aluno.cpf }}/frequencia" class="btn-perfil">Ver Perfil</a>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="paginacao-controles" id="pag-bottom"></div>
+
+    <hr>
+    
+    
+
+    <script>
+        function passarCatraca(cpf) {
+        fetch(`/catraca/${cpf}`, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                // Se tiver mensagem de erro, ícone de erro. Se não, sucesso.
+                if (data.erro) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: data.erro,
+                        confirmButtonColor: '#e74c3c'
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Acesso Liberado!',
+                        text: data.mensagem,
+                        confirmButtonColor: '#3498db',
+                        timer: 3000 // Fecha sozinho em 3 segundos
+                    });
+                }
+            })
+            .catch(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro de Sistema',
+                    text: 'Não foi possível comunicar com o servidor.',
+                    confirmButtonColor: '#e74c3c'
+                });
+            });
+    }
+
+        // --- Lógica de Paginação Numérica ---
+        const ITENS_POR_PAGINA = 15;
+        let paginaAtual = 1;
+        
+        const todosAlunos = document.querySelectorAll('.aluno-item');
+        const totalPaginas = Math.ceil(todosAlunos.length / ITENS_POR_PAGINA);
+
+        function mostrarPagina(pg) {
+            if (pg < 1) pg = 1;
+            if (pg > totalPaginas) pg = totalPaginas;
+            paginaAtual = pg;
+
+            const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+            const fim = inicio + ITENS_POR_PAGINA;
+
+            // Filtra a lista visualmente
+            todosAlunos.forEach((item, index) => {
+                if (index >= inicio && index < fim) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            gerarBotoesPaginacao();
+        }
+
+        function gerarBotoesPaginacao() {
+            // Se só tem 1 página, esconde as barras
+            const displayMode = totalPaginas <= 1 ? 'none' : 'flex';
+            document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = displayMode);
+
+            if (totalPaginas <= 1) return;
+
+            // Cria o HTML dos botões
+            let html = '';
+
+            // Botão "Anterior" (<)
+            html += `<button class="btn-pag" onclick="mudarPagina(-1)" ${paginaAtual === 1 ? 'disabled' : ''}>&#10094;</button>`;
+
+            // Números das páginas
+            for (let i = 1; i <= totalPaginas; i++) {
+                // Adiciona classe 'ativo' se for a página atual
+                const classeAtivo = (i === paginaAtual) ? 'ativo' : '';
+                html += `<button class="btn-pag ${classeAtivo}" onclick="irParaPagina(${i})">${i}</button>`;
+            }
+
+            // Botão "Próxima" (>)
+            html += `<button class="btn-pag" onclick="mudarPagina(1)" ${paginaAtual === totalPaginas ? 'disabled' : ''}>&#10095;</button>`;
+
+            // Injeta o HTML nas duas barras (topo e fundo)
+            document.getElementById('pag-top').innerHTML = html;
+            document.getElementById('pag-bottom').innerHTML = html;
+        }
+
+        function mudarPagina(direcao) {
+            mostrarPagina(paginaAtual + direcao);
+        }
+
+        function irParaPagina(num) {
+            mostrarPagina(num);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+             mostrarPagina(1);
+        });
+    </script>
+</body>
+</html>

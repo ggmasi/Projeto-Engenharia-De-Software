@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minha Frequência</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <a href="/">Voltar para Home</a>
+    <h1>Olá, {{ aluno.getNome() }}</h1>
+    
+    <div style="border: 1px solid #ccc; padding: 20px; margin-bottom: 20px;" class="card-resumo">
+        
+        <div class="perfil-layout">
+            <img 
+                src="https://cdn-icons-png.flaticon.com/512/847/847969.png" 
+                alt="Foto de Perfil" 
+                class="perfil-avatar"
+            >
+            
+            <div class="perfil-dados">
+                <h3>Resumo do Mês</h3>
+                <p><strong>Status:</strong> {{ ultimo_treino }}</p>
+                <p>
+                    <strong>Ultima notificação:</strong> 
+                    {% if aluno.ultima_notif %}
+                        {{ aluno.ultima_notif.strftime('%d/%m/%Y') }}
+                    {% else %}
+                        Sem registros.
+                    {% endif %}
+                </p>
+                <p><strong>Total de Treinos:</strong> {{ dados_mes.total_treino }}</p>
+                <p><strong>Frequência:</strong> {{ dados_mes.frequencia_percentual }}</p>
+                <p><em>{{ dados_mes.mensagem }}</em></p>
+                <p><strong>Mensalidade: R$</strong>{{ aluno.getMensalidade() }}</p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <h3>Histórico Detalhado</h3>
+    
+    <div class="filtros-container">
+        <button class="btn-filtro" onclick="carregarHistorico(30, this)">Últimos 30 dias</button>
+        <button class="btn-filtro" onclick="carregarHistorico(60, this)">Últimos 60 dias</button>
+        <button class="btn-filtro" onclick="carregarHistorico(90, this)">Últimos 90 dias</button>
+    </div>
+    
+    <div class="paginacao-controles" id="pag-top"></div>
+
+    <ul id="lista-historico">
+        </ul>
+
+    <div class="paginacao-controles" id="pag-bottom"></div>
+
+    <script>
+        const cpf = "{{ aluno.cpf }}";
+        let historicoCompleto = [];
+        let paginaAtual = 1;
+        const ITENS_POR_PAGINA = 15;
+        let totalPaginas = 1;
+
+        function carregarHistorico(dias, btnElement) {
+            document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+            if(btnElement) btnElement.classList.add('ativo');
+
+            fetch(`/aluno/${cpf}/historico/${dias}`)
+                .then(r => r.json())
+                .then(data => {
+                    historicoCompleto = (data.historico && data.historico.length > 0) ? data.historico : [];
+                    totalPaginas = Math.ceil(historicoCompleto.length / ITENS_POR_PAGINA);
+                    if(totalPaginas < 1) totalPaginas = 1;
+                    
+                    paginaAtual = 1;
+                    renderizarPagina();
+                })
+                .catch(err => {
+                    document.getElementById('lista-historico').innerHTML = "<li>Erro ao carregar histórico.</li>";
+                });
+        }
+
+        function renderizarPagina() {
+            const lista = document.getElementById('lista-historico');
+            lista.innerHTML = "";
+
+            if (historicoCompleto.length === 0) {
+                lista.innerHTML = "<li>Nenhum treino neste período.</li>";
+                document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = 'none');
+                return;
+            }
+
+            // Garante limites
+            if (paginaAtual < 1) paginaAtual = 1;
+            if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+            const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+            const fim = inicio + ITENS_POR_PAGINA;
+            const itensDaPagina = historicoCompleto.slice(inicio, fim);
+
+            itensDaPagina.forEach(dia => {
+                lista.innerHTML += `<li>${dia}</li>`;
+            });
+
+            gerarBotoesPaginacao();
+        }
+
+        function gerarBotoesPaginacao() {
+            const displayMode = totalPaginas <= 1 ? 'none' : 'flex';
+            document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = displayMode);
+
+            if (totalPaginas <= 1) return;
+
+            let html = '';
+
+            // Anterior
+            html += `<button class="btn-pag" onclick="mudarPagina(-1)" ${paginaAtual === 1 ? 'disabled' : ''}>&#10094;</button>`;
+
+            // Números
+            for (let i = 1; i <= totalPaginas; i++) {
+                const classeAtivo = (i === paginaAtual) ? 'ativo' : '';
+                html += `<button class="btn-pag ${classeAtivo}" onclick="irParaPagina(${i})">${i}</button>`;
+            }
+
+            // Próxima
+            html += `<button class="btn-pag" onclick="mudarPagina(1)" ${paginaAtual === totalPaginas ? 'disabled' : ''}>&#10095;</button>`;
+
+            document.getElementById('pag-top').innerHTML = html;
+            document.getElementById('pag-bottom').innerHTML = html;
+        }
+
+        function mudarPagina(direcao) {
+            paginaAtual += direcao;
+            renderizarPagina();
+        }
+        
+        function irParaPagina(num) {
+            paginaAtual = num;
+            renderizarPagina();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn30 = document.querySelector('.btn-filtro'); 
+            carregarHistorico(30, btn30);
+        });
+    </script>
+</body>
+</html>

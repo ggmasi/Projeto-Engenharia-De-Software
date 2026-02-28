@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Relatórios</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <a href="/">Voltar para Home</a>
+    <h1>Relatórios Gerados</h1>
+
+    <div style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); margin-bottom: 30px;">
+        <h3>Gerar Novo Relatório</h3>
+        <form id="form-relatorio" style="box-shadow: none; padding: 0;">
+            <label>Data Início:</label>
+            <input type="date" name="data_inicial" required>
+            <label>Data Fim:</label>
+            <input type="date" name="data_final" required>
+            <button type="button" onclick="gerar()">Gerar Relatório</button>
+        </form>
+    </div>
+
+    <hr>
+
+    <div class="paginacao-controles" id="pag-top"></div>
+
+    <div id="lista-relatorios">
+        {% for rel in relatorios %}
+            <div class="relatorio-item relatorio-container">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3>Relatório: {{ rel.getDataInicial().strftime('%d/%m/%Y') }} - {{ rel.getDataFinal().strftime('%d/%m/%Y') }}</h3>
+                    
+                    <button onclick="aplicarBonificacao('{{ rel.id_relatorio }}')" style="background-color: #27ae60;">
+                        💰 Bonificar Top 3
+                    </button>
+                </div>
+                
+                <table border="1">
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Email</th>
+                        <th>Frequência</th>
+                    </tr>
+                    {% for dado in rel.relatorio | from_json %}
+                    <tr {% if loop.index <= 3 %}style="background-color: #e8f8f5; font-weight: bold;"{% endif %}>
+                        <td>
+                            {{ dado.nome }}
+                            {% if loop.index <= 3 %} 🏆 {% endif %}
+                        </td>
+                        <td>{{ dado.cpf }}</td>
+                        <td>{{ dado.email }}</td>
+                        <td>{{ dado.frequencia }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4">Nenhum dado encontrado.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% else %}
+            <p>Nenhum relatório gerado ainda.</p>
+        {% endfor %}
+    </div>
+
+    <div class="paginacao-controles" id="pag-bottom"></div>
+
+    <script>
+        // Função de Bonificação
+        function aplicarBonificacao(idRelatorio) {
+            Swal.fire({
+                title: 'Confirmar Bonificação?',
+                text: "Os 3 primeiros alunos deste relatório receberão o desconto na mensalidade.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#27ae60',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sim, bonificar!',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Feedback de carregamento
+                    Swal.fire({title: 'Aplicando...', timerProgressBar: true, didOpen: () => Swal.showLoading()});
+                    
+                    fetch(`/gerente/bonificar_relatorio/${idRelatorio}`, { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        if(data.erro) {
+                            Swal.fire('Erro', data.erro, 'error');
+                        } else {
+                            Swal.fire('Sucesso!', data.mensagem, 'success');
+                            // Não precisa recarregar a página (location.reload) pois o botão não some
+                        }
+                    })
+                    .catch(err => Swal.fire('Erro', 'Falha na comunicação.', 'error'));
+                }
+            });
+        }
+
+        // Função Gerar (Igual à anterior)
+        function gerar() {
+            const form = document.getElementById('form-relatorio');
+            const dataInicial = form.querySelector('input[name="data_inicial"]').value;
+            const dataFinal = form.querySelector('input[name="data_final"]').value;
+
+            if (!dataInicial || !dataFinal) {
+                Swal.fire({ icon: 'warning', title: 'Campos Vazios', text: 'Preencha as datas.' });
+                return;
+            }
+
+            const formData = new FormData(form);
+            Swal.fire({ title: 'Gerando...', timerProgressBar: true, didOpen: () => Swal.showLoading() });
+
+            fetch('/gerente/gerar_relatorio', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                if(data.erro) Swal.fire('Erro', data.erro, 'error');
+                else Swal.fire('Sucesso!', data.mensagem, 'success').then(() => location.reload());
+            });
+        }
+
+        // Paginação (Igual à anterior)
+        const ITENS_POR_PAGINA = 1; 
+        let paginaAtual = 1;
+        const todosRelatorios = document.querySelectorAll('.relatorio-item');
+        const totalPaginas = Math.ceil(todosRelatorios.length / ITENS_POR_PAGINA);
+
+        function mostrarPagina(pg) {
+            if (todosRelatorios.length === 0) {
+                document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = 'none');
+                return;
+            }
+            if (pg < 1) pg = 1;
+            if (pg > totalPaginas) pg = totalPaginas;
+            paginaAtual = pg;
+
+            const inicio = (paginaAtual - 1) * ITENS_POR_PAGINA;
+            const fim = inicio + ITENS_POR_PAGINA;
+
+            todosRelatorios.forEach((item, index) => {
+                item.style.display = (index >= inicio && index < fim) ? 'block' : 'none';
+            });
+            gerarBotoesPaginacao();
+        }
+
+        function gerarBotoesPaginacao() {
+            if (totalPaginas <= 1) {
+                document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = 'none');
+                return;
+            }
+            document.querySelectorAll('.paginacao-controles').forEach(el => el.style.display = 'flex');
+
+            let html = `<button class="btn-pag" onclick="mudarPagina(-1)" ${paginaAtual === 1 ? 'disabled' : ''}>&#10094;</button>`;
+            for (let i = 1; i <= totalPaginas; i++) {
+                const classeAtivo = (i === paginaAtual) ? 'ativo' : '';
+                html += `<button class="btn-pag ${classeAtivo}" onclick="irParaPagina(${i})">${i}</button>`;
+            }
+            html += `<button class="btn-pag" onclick="mudarPagina(1)" ${paginaAtual === totalPaginas ? 'disabled' : ''}>&#10095;</button>`;
+
+            document.getElementById('pag-top').innerHTML = html;
+            document.getElementById('pag-bottom').innerHTML = html;
+        }
+
+        function mudarPagina(d) { mostrarPagina(paginaAtual + d); }
+        function irParaPagina(n) { mostrarPagina(n); }
+        document.addEventListener('DOMContentLoaded', () => mostrarPagina(1));
+    </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gerenciamento de Frequência</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <a href="/">Voltar para Home</a>
+    <h1>Controle de Ausências</h1>
+
+    <fieldset>
+        <legend>Configurar Regras</legend>
+        <form action="/gerente/configurar_notificacao" method="POST">
+            <label>Dias para ausência (Limite):</label>
+            <input type="number" name="dias" value="{{ config.getNDiasAusencia() }}"><br><br>
+            
+            <label>Intervalo entre avisos (Dias):</label>
+            <input type="number" name="intervalo" value="{{ config.getIntervaloNotif() }}"><br><br>
+            
+            <label>Horário de Envio:</label>
+            <input type="time" name="hora" value="{{ config.getHorarioEnvio() }}"><br><br>
+            
+            <button type="submit">Salvar Configuração</button>
+        </form>
+    </fieldset>
+
+    <hr>
+
+    <h3>Alunos para Notificar Hoje</h3>
+    
+    {% if stats %}
+        <p><strong>Status:</strong> {{ stats.mensagem }}</p>
+    {% endif %}
+
+    <ul>
+        {% for msg in lista %}
+            <li>{{ msg }}</li>
+        {% else %}
+            <li>Nenhuma notificação na lista.</li>
+        {% endfor %}
+    </ul>
+
+    {% if lista|length > 0 and lista[0] != "Nenhuma notificação pendente." %}
+        <button onclick="enviarNotificacoes()" style="background-color: red; color: white; padding: 10px; margin-top: 10px; cursor: pointer;">
+            ENVIAR NOTIFICAÇÕES AGORA
+        </button>
+    {% endif %}
+
+    <script>
+    function enviarNotificacoes() {
+        Swal.fire({
+            title: 'Confirmar envio?',
+            text: "Os alunos listados receberão uma mensagem agora.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e74c3c', // Vermelho para ação de impacto
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sim, enviar!',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Só executa se o usuário clicar em SIM
+                fetch('/gerente/enviar_notificacoes', { method: 'POST' })
+                    .then(r => r.json())
+                    .then(data => {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Enviado!',
+                            text: data.mensagem,
+                            confirmButtonColor: '#3498db'
+                        }).then(() => {
+                            location.reload(); // Recarrega a página ao fechar o alerta
+                        });
+                    })
+                    .catch(err => {
+                        Swal.fire('Erro', 'Falha ao enviar: ' + err, 'error');
+                    });
+            }
+        });
+    }
+</script>
+</body>
+</html>

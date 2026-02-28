@@ -1,0 +1,449 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    color: #333;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    min-height: 100vh;
+}
+
+body > * {
+    width: 100%;
+    max-width: 800px;
+}
+
+h1 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+    font-size: 2rem;
+    border-bottom: 3px solid #3498db;
+    padding-bottom: 10px;
+    display: inline-block;
+}
+
+h3 {
+    color: #34495e;
+    margin-top: 25px;
+    margin-bottom: 15px;
+}
+
+a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #1d6fa5;
+    text-decoration: underline;
+}
+
+body > a:first-child {
+    display: inline-block;
+    margin-bottom: 20px;
+    background: #e2e6ea;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #555;
+    text-decoration: none;
+}
+
+form {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #555;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"] {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+}
+
+fieldset {
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 20px;
+}
+
+legend {
+    font-weight: bold;
+    color: #3498db;
+    padding: 0 10px;
+    font-size: 1.1rem;
+}
+
+button, 
+input[type="submit"] {
+    background-color: #3498db;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: background 0.3s ease;
+    display: inline-block;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background-color: #2980b9;
+}
+
+button[style*="red"], 
+.btn-danger {
+    background-color: #e74c3c !important; 
+    color: white !important;
+}
+
+button[style*="red"]:hover, 
+.btn-danger:hover {
+    background-color: #c0392b !important;
+}
+
+li button {
+    padding: 5px 10px;
+    font-size: 0.85rem;
+    margin-left: 10px;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between; 
+    align-items: center;
+}
+
+li:first-child {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+li:last-child {
+    border-bottom: none;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+th, td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    background-color: #34495e;
+    color: #fff;
+    font-weight: 500;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+}
+
+div[style*="border"] {
+    border: none !important;
+    background: #fff;
+    padding: 20px !important;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    border-left: 5px solid #2ecc71 !important; 
+}
+
+
+.relatorio-container {
+    background: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+
+ul#lista-alunos {
+    list-style: none;
+    padding: 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.aluno-item {
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    transition: background 0.1s;
+}
+
+.aluno-item:hover {
+    background-color: #f8f9fa;
+}
+
+.aluno-info {
+    display: flex;
+    flex-direction: column; 
+}
+
+.aluno-nome {
+    font-weight: bold;
+    font-size: 1.05rem;
+    color: #2c3e50;
+}
+
+.aluno-cpf {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+}
+
+.aluno-acoes {
+    display: flex;
+    align-items: center;
+    gap: 10px; 
+}
+
+.btn-perfil {
+    text-decoration: none;
+    color: #3498db;
+    font-size: 0.9rem;
+    padding: 5px 10px;
+    border: 1px solid #3498db;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.btn-perfil:hover {
+    background-color: #3498db;
+    color: white;
+    text-decoration: none;
+}
+
+.paginacao-controles {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.paginacao-controles button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* --- Botões de Filtro (Histórico) --- */
+.filtros-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    margin-top: 10px;
+}
+
+.btn-filtro {
+    background-color: transparent;
+    border: 1px solid #3498db;
+    color: #3498db;
+    padding: 6px 16px; /* Mais compacto */
+    font-size: 0.9rem;
+    border-radius: 20px; /* Formato de pílula */
+    transition: all 0.2s ease;
+}
+
+.btn-filtro:hover {
+    background-color: rgba(52, 152, 219, 0.1);
+    transform: translateY(-1px);
+}
+
+/* Estado ativo (botão selecionado) */
+.btn-filtro.ativo {
+    background-color: #3498db;
+    color: white;
+    box-shadow: 0 2px 4px rgba(52, 152, 219, 0.3);
+}
+
+/* --- Paginação Numérica --- */
+.paginacao-controles {
+    display: flex;
+    justify-content: flex-end; /* Alinha tudo à direita */
+    align-items: center;
+    gap: 5px; /* Espaço entre os botões */
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.btn-pag {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 8px 14px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    min-width: 35px; /* Garante que números de 1 digito não fiquem muito finos */
+}
+
+.btn-pag:hover:not(:disabled) {
+    background-color: #f1f1f1;
+    border-color: #ccc;
+}
+
+/* Estilo do botão da página atual */
+.btn-pag.ativo {
+    background-color: #3498db;
+    color: white;
+    border-color: #3498db;
+    font-weight: bold;
+}
+
+/* Estilo para botões desabilitados (setas no começo/fim) */
+.btn-pag:disabled {
+    color: #ccc;
+    cursor: not-allowed;
+    background-color: #f9f9f9;
+}
+
+/* --- Perfil do Aluno (Layout com Foto) --- */
+.perfil-layout {
+    display: flex;       /* Coloca imagem e texto lado a lado */
+    align-items: center; /* Centraliza verticalmente */
+    gap: 20px;           /* Espaço entre a foto e o texto */
+}
+
+.perfil-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;   /* Deixa a imagem redonda */
+    object-fit: cover;    /* Garante que a imagem não distorça */
+    border: 3px solid #e0e0e0; /* Borda cinza suave */
+    background-color: #f0f0f0;
+}
+
+.perfil-dados {
+    flex: 1; /* O texto ocupa o resto do espaço */
+}
+
+/* Ajuste para telas pequenas (celular): um embaixo do outro */
+@media (max-width: 600px) {
+    .perfil-layout {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+/* --- Área do Gerente (Dashboard Cards) --- */
+.gerente-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Responsivo: adapta colunas */
+    gap: 20px;
+    margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+.card-gerente {
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    text-decoration: none;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-left: 5px solid transparent; /* Prepara borda para hover */
+}
+
+/* Cores específicas para cada card (opcional, mas bonito) */
+.card-notif { border-left-color: #e67e22; } /* Laranja */
+.card-rel { border-left-color: #9b59b6; }   /* Roxo */
+
+.card-gerente:hover {
+    transform: translateY(-5px); /* Sobe um pouco */
+    box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+    text-decoration: none;
+    color: #333;
+}
+
+.card-icon {
+    font-size: 2.5rem; /* Ícone grande */
+    background: #f8f9fa;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.card-info h4 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+    color: #2c3e50;
+}
+
+.card-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+/* --- Correção para o Pop-up (SweetAlert2) --- */
+/* Garante que o alerta ignore o limite de largura da página e cubra a tela toda */
+body > .swal2-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+}
